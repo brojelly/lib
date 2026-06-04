@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../application/auth_service_provider.dart';
 import '../../../shared/widgets/primary_button.dart';
@@ -119,6 +120,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                       label: '이메일 로그인',
                       isLoading: _isLoading,
                       onPressed: _submit,
+                    ),
+                    const SizedBox(height: 16),
+                    TextButton(
+                      onPressed: _isLoading ? null : () => context.go('/signup'),
+                      child: const Text('계정이 없나요? 회원가입'),
                     ),
                   ],
                 ),

@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../features/auth/presentation/login_screen.dart';
+import '../features/auth/presentation/signup_screen.dart';
 import '../features/courses/presentation/course_list_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/splash/presentation/splash_screen.dart';
@@ -29,10 +31,11 @@ class GoRouterRefreshStream extends ChangeNotifier {
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  final authState = ref.watch(authStateProvider).valueOrNull;
-  final refreshStream = ref.watch(_routerRefreshProvider);
+  // auth 변경 시 GoRouter를 다시 만들지 않음 — 재생성되면 initialLocation으로
+  // 돌아가 /home·/courses 등으로 이동이 막힌다.
+  final refreshStream = ref.read(_routerRefreshProvider);
 
-  return GoRouter(
+  final router = GoRouter(
     initialLocation: '/splash',
     routes: [
       GoRoute(
@@ -42,6 +45,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/login',
         builder: (context, state) => const LoginScreen(),
+      ),
+      GoRoute(
+        path: '/signup',
+        builder: (context, state) => const SignUpScreen(),
       ),
       GoRoute(
         path: '/home',
@@ -54,23 +61,28 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     ],
     refreshListenable: GoRouterRefreshStream(refreshStream),
     redirect: (context, state) {
-      final isLoading = authState == null;
-      final isLoggedIn = authState?.session != null;
+      final authAsync = ref.read(authStateProvider);
       final location = state.matchedLocation;
 
-      if (isLoading) {
+      if (authAsync.isLoading) {
         return location == '/splash' ? null : '/splash';
       }
 
+      final isLoggedIn = authAsync.valueOrNull?.session != null;
+
       if (!isLoggedIn) {
-        return location == '/login' ? null : '/login';
+        const authRoutes = {'/login', '/signup'};
+        return authRoutes.contains(location) ? null : '/login';
       }
 
-      if (location == '/login' || location == '/splash') {
+      if (location == '/login' || location == '/signup' || location == '/splash') {
         return '/home';
       }
 
       return null;
     },
   );
+
+  ref.onDispose(router.dispose);
+  return router;
 });
