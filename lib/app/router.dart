@@ -7,6 +7,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../features/auth/presentation/login_screen.dart';
 import '../features/auth/presentation/signup_screen.dart';
+import '../features/courses/presentation/course_holes_screen.dart';
 import '../features/courses/presentation/course_list_screen.dart';
 import '../features/home/presentation/home_screen.dart';
 import '../features/splash/presentation/splash_screen.dart';
@@ -31,8 +32,6 @@ class GoRouterRefreshStream extends ChangeNotifier {
 }
 
 final appRouterProvider = Provider<GoRouter>((ref) {
-  // auth 변경 시 GoRouter를 다시 만들지 않음 — 재생성되면 initialLocation으로
-  // 돌아가 /home·/courses 등으로 이동이 막힌다.
   final refreshStream = ref.read(_routerRefreshProvider);
 
   final router = GoRouter(
@@ -57,6 +56,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/courses',
         builder: (context, state) => const CourseListScreen(),
+        routes: [
+          GoRoute(
+            path: ':courseId/holes',
+            builder: (context, state) {
+              final courseId = state.pathParameters['courseId']!;
+              return CourseHolesScreen(courseId: courseId);
+            },
+          ),
+        ],
       ),
     ],
     refreshListenable: GoRouterRefreshStream(refreshStream),
