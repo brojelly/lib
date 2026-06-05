@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../application/course_repository_provider.dart';
 
@@ -29,11 +30,7 @@ class CourseListScreen extends ConsumerWidget {
                   title: Text(course.name),
                   subtitle: Text('${course.location} · ${course.holeCount} holes'),
                   trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('${course.name} 선택, 다음 단계에서 홀 목록 연결')),
-                    );
-                  },
+                  onTap: () => context.go('/courses/${course.id}/holes'),
                 ),
               );
             },
